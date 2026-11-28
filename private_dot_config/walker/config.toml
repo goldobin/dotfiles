@@ -1,0 +1,2 @@
+[runner]
+exec_prefix = "env WAYLAND_DISPLAY=$WAYLAND_DISPLAY GDK_SCALE=$GDK_SCALE"

@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+
+import subprocess
+import re
+
+# ANSI colour codes
+RED = '\033[91m'
+BLUE = '\033[34m'
+CYAN = '\033[96m'
+GREEN = '\033[92m'
+YELLOW = '\033[93m'
+GREY = '\033[90m'
+WHITE = '\033[97m'
+RESET = '\033[0m'
+
+MAPPINGS = {
+    'mt7921_phy0-pci-0900': f'{CYAN}WiFi Card {GREY}(mt7921_phy0-pci-0900){RESET}',
+    'k10temp-pci-00c3': f'{CYAN}CPU {GREY}(k10temp-pci-00c3){RESET}',
+    'spd5118-i2c-7-53': f'{CYAN}RAM DIMM 0x53 {GREY}(spd5118-i2c-7-53){RESET}',
+    'spd5118-i2c-7-51': f'{CYAN}RAM DIMM 0x51 {GREY}(spd5118-i2c-7-51){RESET}',
+    'spd5118-i2c-10-53': f'{CYAN}RAM DIMM 0x53 {GREY}(spd5118-i2c-10-53){RESET}',
+    'spd5118-i2c-10-51': f'{CYAN}RAM DIMM 0x51 {GREY}(spd5118-i2c-10-51){RESET}',
+    'nvme-pci-0200': f'{CYAN}SSD 1 {GREY}(nvme-pci-0200){RESET}', 
+    'r8169_0_800:00-mdio-0': f'{CYAN}Ethernet {GREY}(r8169_0_800:00-mdio-0){RESET}',
+    'amdgpu-pci-0c00': f'{CYAN}AMD iGPU {GREY}(amdgpu-pci-0c00){RESET}',
+    'prom21_xhci-pci-0a00': f'{CYAN}Chipset USB Controller {GREY}(prom21_xhci-pci-0a00){RESET}',
+    'steam_FXA9963303DED-hid-3-1': f'{CYAN}Steam Controller {GREY}(steam_FXA9963303DED-hid-3-1){RESET}',
+}
+
+result = subprocess.run(['sensors'], capture_output=True, text=True)
+output = result.stdout
+
+# Replace sensor names
+for sensor, device in MAPPINGS.items():
+    output = output.replace(sensor, device)
+
+# Colour temperature values based on ranges
+def colour_temp(match):
+    temp = float(match.group(1))
+    if temp >= 75:
+        return f'{RED}{match.group(0)}{RESET}'
+    elif temp >= 55:
+        return f'{YELLOW}{match.group(0)}{RESET}'
+    elif temp >= 25:
+        return f'{GREEN}{match.group(0)}{RESET}'
+    else:
+        return f'{BLUE}{match.group(0)}{RESET}'
+
+output = re.sub(r'([\-\+]\d+\.\d+)°C', colour_temp, output)
+
+print(output, end='')
