@@ -1,0 +1,12 @@
+{{- if or (ne .chezmoi.os "linux") (eq .chezmoi.osRelease.id "raspbian") }}
+.config/hypr/
+.config/ashell/
+.config/mako/
+.config/walker/
+.config/systemd/
+.config/gtk-*
+.config/xdg-desktop-portal/
+.config/xsettingsd/
+.local/bin/
+{{- end }}
+
